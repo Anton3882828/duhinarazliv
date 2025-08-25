@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>DuhIuKa — витрина</title>
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+<link rel="stylesheet" as="style" onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&family=Noto+Sans:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@400;500;700;800" />
+
+<style>
+:root {
+  --bg:#fcfaf8;--card:#fff;--muted:#99784d;--accent:#ea972a;
+  --border:#f3eee7;--text:#1b150e;--sale:#ff4757;
+}
+body{margin:0;font-family:"Plus Jakarta Sans","Noto Sans",sans-serif;background:var(--bg);color:var(--text);}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 40px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:20;}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;}
+.brand-icon{width:16px;height:16px;}
+.nav-links{display:flex;gap:36px;margin-left:auto;margin-right:36px;}
+.nav-link{color:var(--text);font-size:14px;font-weight:500;text-decoration:none;cursor:pointer;}
+.btn{display:flex;align-items:center;justify-content:center;padding:8px 16px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;border:none;min-width:84px;height:40px;}
+.btn-primary{background:var(--accent);color:var(--text);}
+.btn-secondary{background:var(--border);color:var(--text);}
+.btn-danger{background:#ff4757;color:white;}
+.container{max-width:1200px;margin:0 auto;padding:20px;}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:12px;}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;}
+.card{background:var(--card);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform 0.2s;box-shadow:0 4px 12px rgba(0,0,0,.05);position:relative;}
+.card:hover{transform:translateY(-4px);}
+.thumb{width:100%;height:280px;object-fit:cover;background:#f3eee7;display:block;}
+.pad{padding:16px;}
+.title{font-weight:600;margin:0 0 6px;font-size:16px;}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px;}
+.price{font-weight:800;color:var(--accent);font-size:16px;}
+.old-price{text-decoration:line-through;color:var(--muted);font-size:14px;margin-right:5px;}
+.discount-badge{background:var(--sale);color:white;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:bold;}
+.hidden{display:none;}
+.pill{background:var(--border);padding:6px 12px;border-radius:999px;color:var(--muted);font-size:14px;}
+.surface{background:var(--card);border:1px solid var(--border);padding:20px;border-radius:12px;margin-bottom:20px;}
+.field{margin-bottom:16px;display:flex;flex-direction:column;}
+input,textarea,select{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;}
+textarea{resize:vertical;min-height:100px;}
+.toolbar-actions{display:flex;align-items:center;margin-left:auto;}
+.search-container{display:flex;align-items:center;gap:6px;}
+.search{min-width:0;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit;transition:.3s;width:0;opacity:0;}
+.search.active{width:220px;opacity:1;}
+.toolbar-icon.search-icon{padding:8px;color:var(--text);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .3s;}
+.toolbar-icon.search-icon:hover{background:var(--border);}
+.search-icon svg{width:18px;height:18px;}
+.profile-actions{display:flex;gap:12px;justify-content:center;margin-top:20px;}
+.admin-actions{position:absolute;top:10px;right:10px;display:flex;gap:5px;opacity:0;transition:opacity 0.3s;}
+.card:hover .admin-actions{opacity:1;}
+.admin-btn{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--border);cursor:pointer;font-size:14px;}
+.edit-btn{color:var(--accent);}
+.delete-btn{color:#ff4757;}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:100;align-items:center;justify-content:center;}
+.modal-content{background:var(--card);padding:20px;border-radius:12px;max-width:500px;width:100%;max-height:80vh;overflow-y:auto;}
+.checkbox-field{display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+.checkbox-field input[type="checkbox"]{width:18px;height:18px;}
+.discount-fields{display:flex;gap:10px;align-items:center;margin-top:10px;}
+.discount-fields input{flex:1;}
+@media(max-width:1024px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:768px){header{padding:12px 20px;}.nav-links{display:none;}.container{padding:16px;}.grid{grid-template-columns:repeat(2,minmax(0,1fr));}.thumb{height:220px;}.search.active{width:180px;}}
+@media(max-width:480px){.brand{font-size:16px;}.btn{padding:6px 12px;font-size:12px;min-width:70px;height:36px;}.thumb{height:200px;}.toolbar{flex-direction:column;align-items:flex-start;}.grid{grid-template-columns:repeat(1,minmax(0,1fr));}.search.active{width:150px;}.profile-actions{flex-direction:column;}.discount-fields{flex-direction:column;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>DuhIuKa</span>
+  </div>
+  <nav class="nav-links">
+    <a class="nav-link" onclick="show('catalog');return false;">Каталог</a>
+    <a class="nav-link hidden" id="addNavLink" onclick="show('add');return false;">Добавить</a>
+  </nav>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <span id="userEmail" class="pill hidden"></span>
+    <button id="loginNav" class="btn btn-primary" onclick="show('auth')">Войти</button>
+    <button id="profileBtn" class="btn btn-secondary hidden" onclick="show('profile')">Профиль</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <section id="catalog">
+    <div class="surface toolbar">
+      <strong>Каталог духов</strong>
+      <span id="total" class="pill">0 товаров</span>
+      <div class="toolbar-actions">
+        <div class="search-container">
+          <div id="searchIcon" class="toolbar-icon search-icon" onclick="toggleSearch()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <input id="search" class="search" placeholder="Поиск..." oninput="reloadProducts()">
+        </div>
+      </div>
+      <select id="filterCat" onchange="reloadProducts()"><option value="">Все категории</option></select>
+    </div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <section id="add" class="hidden">
+    <div class="surface">
+      <h3 id="formTitle">Добавить товар</h3>
+      <input type="hidden" id="f_id">
+      <div class="field"><label>Название *</label><input id="f_name"></div>
+      <div class="field"><label>Категория</label><input id="f_category"></div>
+      <div class="field"><label>Ссылка на изображение *</label><input id="f_image"></div>
+      <div class="field"><label>Описание</label><textarea id="f_desc"></textarea></div>
+      <div class="field"><label>Объёмы и цены *</label>
+        <div id="volumeContainer"></div>
+        <button type="button" class="btn btn-secondary" onclick="addVolume()">Добавить объём</button>
+      </div>
+      
+
+      <div class="checkbox-field">
+        <input type="checkbox" id="f_hasDiscount" onchange="toggleDiscountFields()">
+        <label for="f_hasDiscount">Товар со скидкой</label>
+      </div>
+      
+      <div id="discountFields" class="hidden">
+        <div class="field">
+          <label>Процент скидки *</label>
+          <input type="number" id="f_discountPercent" min="0" max="100" placeholder="0-100%">
+        </div>
+        <div class="field">
+          <label>Старая цена (для отображения) *</label>
+          <input type="number" id="f_oldPrice" min="0" placeholder="Старая цена">
+        </div>
+      </div>
+      
+      <div style="display:flex;gap:10px;align-items:center;margin-top:12px;">
+        <button class="btn btn-secondary" onclick="show('catalog')">Отмена</button>
+        <div style="flex:1"></div>
+        <button class="btn btn-primary" onclick="saveProduct()">Сохранить</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="auth" class="hidden">
+    <div class="surface" style="max-width:420px;margin:0 auto">
+      <h3>Вход / Регистрация</h3>
+      <div class="field"><label>Email</label><input id="a_email" type="email"></div>
+      <div class="field"><label>Пароль</label><input id="a_pass" type="password"></div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <button class="btn btn-secondary" onclick="register()">Зарегистрироваться</button>
+        <div style="flex:1"></div>
+        <button class="btn btn-primary" onclick="login()">Войти</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="profile" class="hidden">
+    <div class="surface" style="max-width:420px;margin:0 auto;text-align:center">
+      <h3>Профиль</h3>
+      <div id="profileInfo" class="field"></div>
+      <div class="profile-actions">
+        <button class="btn btn-primary" onclick="show('catalog')">Вернуться</button>
+        <button id="logoutBtn" class="btn btn-secondary" onclick="logout()">Выйти</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<div id="deleteModal" class="modal">
+  <div class="modal-content">
+    <h3>Подтверждение удаления</h3>
+    <p>Вы уверены, что хотите удалить этот товар?</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+      <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<footer style="text-align:center;padding:30px;color:var(--muted);margin-top:40px;">© DuhIuKa</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey:"AIzaSyC1dBY6Pj5QNUTqIxP2z_LK8fvjzU-dC5g",
+  authDomain:"beta-test-app-aa497.firebaseapp.com",
+  projectId:"beta-test-app-aa497",
+  storageBucket:"beta-test-app-aa497.appspot.com",
+  messagingSenderId:"898969579279",
+  appId:"1:898969579279:web:888d9b03f5bdb5bbd0187a"
+};
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+
+
+const ADMIN_UID="4bSO2Z2qdRROVCkdF9AduZnBLgT2";
+
+const $=id=>document.getElementById(id);
+const show=id=>{["catalog","add","auth","profile"].forEach(s=>$(s).classList.add("hidden"));$(id).classList.remove("hidden");if(id==="catalog")reloadProducts();if(id==="profile")loadProfile();};
+window.show=show;
+
+let PRODUCTS=[], currentUser=null, currentProductId=null;
+
+
+window.register=async()=>{
+  const email=$("a_email").value.trim(), pass=$("a_pass").value;
+  if(!email||!pass) return alert("Введите email и пароль");
+  try{ 
+    await createUserWithEmailAndPassword(auth,email,pass); 
+    show('catalog');
+  }catch(e){alert(e.message);}
+};
+window.login=async()=>{
+  const email=$("a_email").value.trim(), pass=$("a_pass").value;
+  if(!email||!pass) return alert("Введите email и пароль");
+  try{ 
+    await signInWithEmailAndPassword(auth,email,pass); 
+    show('catalog');
+  }catch(e){alert(e.message);}
+};
+window.logout=async()=>{await signOut(auth);currentUser=null;show('catalog');};
+
+onAuthStateChanged(auth,user=>{
+  currentUser=user;
+  $("userEmail").classList.toggle("hidden",!user);
+  $("loginNav").classList.toggle("hidden",!!user);
+  $("logoutBtn").classList.toggle("hidden",!user);
+  $("profileBtn").classList.toggle("hidden",!user);
+
+
+  const isAdmin=user && user.uid===ADMIN_UID;
+  $("addNavLink").classList.toggle("hidden",!isAdmin);
+
+  if(user){
+    $("userEmail").textContent=user.email;
+    show('catalog');
+  }
+});
+
+
+const productsCol=collection(db,"products");
+onSnapshot(productsCol,snap=>{PRODUCTS=snap.docs.map(d=>({id:d.id,...d.data()}));renderProducts();updateCategories();});
+
+function updateCategories(){
+  const select=$("filterCat");
+  const cats=[""];
+  PRODUCTS.forEach(p=>{
+    if(p.category&&!cats.includes(p.category)) cats.push(p.category);
+  });
+  select.innerHTML=cats.map(c=>`<option value="${c}">${c||"Все категории"}</option>`).join("");
+}
+
+function renderProducts(){
+  const grid=$("grid");
+  grid.innerHTML="";
+  const term=$("search").value.toLowerCase();
+  const cat=$("filterCat").value;
+  
+  const list=PRODUCTS.filter(p=>(!cat||p.category===cat)&&(!term||p.name.toLowerCase().includes(term)));
+  $("total").textContent=list.length+" товаров";
+  
+  for(const p of list){
+    const card=document.createElement("article");
+    card.className="card";
+    
+    const minPrice = p.volumes && p.volumes.length > 0 
+      ? Math.min(...p.volumes.map(v => v.price))
+      : 0;
+    
+
+    const hasDiscount = p.hasDiscount && p.discountPercent > 0;
+    const discountedPrice = hasDiscount 
+      ? Math.round(minPrice * (1 - p.discountPercent / 100))
+      : minPrice;
+    
+    const isAdmin=currentUser && currentUser.uid===ADMIN_UID;
+    
+    card.innerHTML=`
+      ${isAdmin ? `
+        <div class="admin-actions">
+          <button class="admin-btn edit-btn" onclick="event.stopPropagation();editProduct('${p.id}')">✏️</button>
+          <button class="admin-btn delete-btn" onclick="event.stopPropagation();openDeleteModal('${p.id}')">🗑️</button>
+        </div>
+      ` : ''}
+      ${hasDiscount ? `<div class="discount-badge" style="position:absolute;top:10px;left:10px;z-index:10;">-${p.discountPercent}%</div>` : ''}
+      <img class="thumb" src="${p.imageUrl||'https://via.placeholder.com/800x1000'}">
+      <div class="pad">
+        <h4 class="title">${p.name}</h4>
+        <div class="row">
+          <span class="pill">${p.category||""}</span>
+          <div class="price">
+            ${hasDiscount ? `
+              <span class="old-price">${Number(p.oldPrice || minPrice).toLocaleString('ru-RU')} ₸</span>
+              ${Number(discountedPrice).toLocaleString('ru-RU')} ₸
+            ` : minPrice > 0 ? Number(minPrice).toLocaleString('ru-RU') + ' ₸' : 'Цена не указана'}
+          </div>
+        </div>
+      </div>`;
+    card.onclick=()=>location.href=`product.html?id=${p.id}`;
+    grid.appendChild(card);
+  }
+}
+window.reloadProducts=()=>renderProducts();
+
+
+window.addVolume=()=>{ 
+  const div=document.createElement("div");
+  div.style.display="flex"; 
+  div.style.gap="6px"; 
+  div.style.marginBottom="6px";
+  div.innerHTML='<input class="vol-input" placeholder="Мл" type="number" min="1"><input class="price-input" placeholder="Цена" type="number" min="0"><button type="button" onclick="removeVolume(this)">❌</button>';
+  $("volumeContainer").appendChild(div);
+};
+window.removeVolume=(btn)=>{ btn.parentElement.remove(); };
+
+
+window.toggleDiscountFields=()=>{
+  const hasDiscount = $("f_hasDiscount").checked;
+  $("discountFields").classList.toggle("hidden", !hasDiscount);
+};
+
+
+window.editProduct=(id)=>{
+  const product=PRODUCTS.find(p=>p.id===id);
+  if(!product) return;
+  
+  $("formTitle").textContent="Редактировать товар";
+  $("f_id").value=product.id;
+  $("f_name").value=product.name||"";
+  $("f_category").value=product.category||"";
+  $("f_image").value=product.imageUrl||"";
+  $("f_desc").value=product.description||"";
+  
+
+  $("volumeContainer").innerHTML="";
+  if(product.volumes){
+    product.volumes.forEach(volume=>{
+      const div=document.createElement("div");
+      div.style.display="flex"; 
+      div.style.gap="6px"; 
+      div.style.marginBottom="6px";
+      div.innerHTML=`<input class="vol-input" placeholder="Мл" type="number" min="1" value="${volume.volume}">
+                     <input class="price-input" placeholder="Цена" type="number" min="0" value="${volume.price}">
+                     <button type="button" onclick="removeVolume(this)">❌</button>`;
+      $("volumeContainer").appendChild(div);
+    });
+  }
+  
+
+  $("f_hasDiscount").checked = !!product.hasDiscount;
+  $("f_discountPercent").value = product.discountPercent || "";
+  $("f_oldPrice").value = product.oldPrice || "";
+  toggleDiscountFields();
+  
+  show('add');
+};
+
+
+window.saveProduct=async()=>{
+  if(!currentUser||currentUser.uid!==ADMIN_UID)return alert("Нет прав");
+  
+  const id=$("f_id").value;
+  const name=$("f_name").value.trim();
+  const category=$("f_category").value.trim();
+  const imageUrl=$("f_image").value.trim();
+  const description=$("f_desc").value.trim();
+  const hasDiscount = $("f_hasDiscount").checked;
+  const discountPercent = hasDiscount ? Number($("f_discountPercent").value) : 0;
+  const oldPrice = hasDiscount ? Number($("f_oldPrice").value) : 0;
+  
+
+  if(hasDiscount) {
+    if(!discountPercent || discountPercent <= 0 || discountPercent > 100) {
+      return alert("Укажите корректный процент скидки (1-100%)");
+    }
+    if(!oldPrice || oldPrice <= 0) {
+      return alert("Укажите корректную старую цену");
+    }
+  }
+  
+
+  const volumes = [];
+  document.querySelectorAll("#volumeContainer > div").forEach(d=>{
+    const volume=Number(d.querySelector(".vol-input").value);
+    const price=Number(d.querySelector(".price-input").value);
+    if(!isNaN(volume) && volume>0 && !isNaN(price) && price>=0){
+      volumes.push({volume, price});
+    }
+  });
+  
+  if(!name||!imageUrl||!volumes.length)return alert("Заполните обязательные поля");
+  
+  try{
+    const productData = {
+      name,
+      category,
+      imageUrl,
+      description,
+      volumes,
+      hasDiscount,
+      discountPercent,
+      oldPrice,
+      updatedAt:serverTimestamp()
+    };
+    
+    if(id){
+
+      const productRef=doc(db,"products",id);
+      await updateDoc(productRef, productData);
+    }else{
+
+      await addDoc(productsCol,{
+        ...productData,
+        createdAt:serverTimestamp()
+      });
+    }
+    
+
+    $("f_id").value="";
+    $("f_name").value="";
+    $("f_category").value="";
+    $("f_image").value="";
+    $("f_desc").value="";
+    $("volumeContainer").innerHTML="";
+    $("f_hasDiscount").checked = false;
+    $("f_discountPercent").value = "";
+    $("f_oldPrice").value = "";
+    toggleDiscountFields();
+    $("formTitle").textContent="Добавить товар";
+    
+    show('catalog');
+  }catch(e){alert(e.message);}
+};
+
+
+window.openDeleteModal=(id)=>{
+  currentProductId=id;
+  $("deleteModal").style.display="flex";
+};
+
+window.closeModal=()=>{
+  $("deleteModal").style.display="none";
+  currentProductId=null;
+};
+
+window.confirmDelete=async()=>{
+  if(!currentProductId) return;
+  
+  try{
+    const productRef=doc(db,"products",currentProductId);
+    await deleteDoc(productRef);
+    closeModal();
+    alert("Товар успешно удален");
+  }catch(e){
+    alert("Ошибка при удалении: "+e.message);
+    closeModal();
+  }
+};
+
+function loadProfile(){
+  const info=$("profileInfo");
+  info.innerHTML=currentUser?`<p>Email: <strong>${currentUser.email}</strong></p>`:`<p>Вы не вошли.</p>`;
+}
+
+function toggleSearch(){
+  const s=$("search");
+  s.classList.toggle("active");
+  if(s.classList.contains("active"))s.focus();
+  else{s.value="";reloadProducts();}
+}
+window.toggleSearch=toggleSearch;
+
+
+window.onclick=(event)=>{
+  if(event.target===$("deleteModal")){
+    closeModal();
+  }
+};
+</script>
+</body>
+</html>
